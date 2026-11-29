@@ -62,7 +62,7 @@ bash install.sh
 1. 把五个插件链接到 profile 的 `node_modules/`；
 2. 在 profile 的 `package.json` 里补上 `link:` 依赖；
 3. 在 `cordis.patch.yml` 末尾追加五个 Loader 行（已存在就跳过）；
-4. 在 `$DSH_HOME/maimemo/config.json` 生成一个空 token 模板（已存在则不覆盖，权限 600）。
+4. 在 `$DSH_HOME/maimemo/config.json` 生成一个空 token 模板（已存在则不覆盖，权限 600）；之后可以直接在插件的「设置 → 墨墨 API」里填。
 
 装完 **刷新一次网页**；宿主半边由 patch 热加载，客户端半边要刷新页面进入 boot manifest。
 
@@ -72,16 +72,13 @@ bash install.sh
 
 1. 墨墨 App：我的 → 更多设置 → 实验功能 → 开放 API，复制 token；
    或网页登录 `https://open.maimemo.com/open/api/v1/tokens/openapi`（网页 token 7 天有效）。
-2. 写入 `$DSH_HOME/maimemo/config.json`：
-
-```json
-{
-  "baseUrl": "https://open.maimemo.com/open/api/v1",
-  "token": "你的 token"
-}
-```
-
+2. 打开插件右上角的 **齿轮 → 设置 → 墨墨 API**，把 token 粘贴进去，点「保存 token」。
+   状态变成「已配置」即可，**不需要手动改配置文件**。
 3. 刷新页面，词卷顶部会出现「墨墨今日」。
+
+设置里只显示「已配置 / 未配置」，不会回显已保存的 token；换 token、清除 token 也都在这里。
+
+> 想手动管理也可以直接写 `$DSH_HOME/maimemo/config.json`（权限 600）。设置面板保存的 token 就存在这个文件里，两种方式等价。
 
 ## 只读保证
 

@@ -64,7 +64,7 @@ bash install.sh
 1. links the five plugins into the profile's `node_modules/`;
 2. adds `link:` dependencies to the profile's `package.json`;
 3. appends the five loader rows to `cordis.patch.yml` (skips existing ones);
-4. creates an empty `$DSH_HOME/maimemo/config.json` template (never overwrites an existing file).
+4. creates an empty `$DSH_HOME/maimemo/config.json` template (never overwrites an existing file); you can fill it later from the plugin's Settings → Maimemo API.
 
 Refresh the web UI once after installing. If the host half does not appear, restart `dsh` and refresh again.
 
@@ -73,16 +73,13 @@ Refresh the web UI once after installing. If the host half does not appear, rest
 The plugin works without Maimemo, using the local word list and its own schedule.
 
 1. Get a token from the MaiMemo app: **Me → More settings → Experimental features → Open API**, or log in at `https://open.maimemo.com/open/api/v1/tokens/openapi` (web tokens are valid for 7 days).
-2. Write it to `$DSH_HOME/maimemo/config.json`:
-
-```json
-{
-  "baseUrl": "https://open.maimemo.com/open/api/v1",
-  "token": "YOUR_TOKEN"
-}
-```
-
+2. Open the plugin's **gear → Settings → Maimemo API**, paste the token, and click **Save token**.
+   When the status shows **Configured**, you are done — no config file editing required.
 3. Refresh the UI. A **Maimemo Today (墨墨今日)** tab appears in the word rail.
+
+The settings panel only shows Configured / Not configured; it never echoes the saved token. Replace or clear it in the same place.
+
+> Manual fallback: write `$DSH_HOME/maimemo/config.json` (mode 600). The settings panel writes the same file, so both methods are equivalent.
 
 ## Read-only guarantee
 
