@@ -32,6 +32,11 @@
 | --- | --- |
 | ![结构化默写题目](docs/screenshots/practice-question.jpg) | ![结构化默写判分反馈](docs/screenshots/practice-feedback.jpg) |
 
+
+| 设置：黑白极简 | 学习报告：纸张笔记 |
+| --- | --- |
+| ![黑白极简设置面板](docs/screenshots/settings.jpg) | ![纸张笔记风学习报告](docs/screenshots/report-card.jpg) |
+
 ## 五个插件
 
 | 目录 | 作用 |

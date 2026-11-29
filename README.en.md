@@ -34,6 +34,11 @@ Most flashcard apps keep your words inside their own schedule. This plugin puts 
 | --- | --- |
 | ![Structured dictation question](docs/screenshots/practice-question.jpg) | ![Structured dictation feedback](docs/screenshots/practice-feedback.jpg) |
 
+
+| Settings: black-and-white minimal | Learning report: paper-note card |
+| --- | --- |
+| ![Black-and-white settings panel](docs/screenshots/settings.jpg) | ![Paper-note learning report](docs/screenshots/report-card.jpg) |
+
 ## Plugins
 
 | Directory | Purpose |
