@@ -324,14 +324,15 @@ window.__ModuleLoader__.load({
       return minutes + ' 分 ' + (rest > 0 ? rest + ' 秒' : '');
     }
 
-    /** 画一张 1080×1350 的学习报告卡片，返回 data URL。 */
+    /** 画一张 1080×1350 的纸张笔记风学习报告，返回 data URL。 */
     function drawReport(canvas, data) {
       const W = 1080;
       const H = 1350;
       canvas.width = W;
       canvas.height = H;
       const ctx = canvas.getContext('2d');
-      const font = (size, weight = 500) => weight + ' ' + size + 'px "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif';
+      const sans = (size, weight = 400) => weight + ' ' + size + 'px "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif';
+      const serif = (size, weight = 600) => weight + ' ' + size + 'px Georgia, "Songti SC", "Noto Serif CJK SC", serif';
       const roundRect = (x, y, w, h, r) => {
         ctx.beginPath();
         ctx.moveTo(x + r, y);
@@ -341,39 +342,55 @@ window.__ModuleLoader__.load({
         ctx.arcTo(x, y, x + w, y, r);
         ctx.closePath();
       };
-      ctx.fillStyle = '#e9e5da';
+      const line = (x1, y1, x2, y2, color) => {
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      };
+
+      ctx.fillStyle = '#f3eee2';
       ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = '#4338ca';
-      ctx.fillRect(0, 0, W, 12);
+      ctx.strokeStyle = '#d8cfbd';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(36, 36, W - 72, H - 72);
 
-      ctx.fillStyle = '#17171a';
-      ctx.font = font(56, 700);
-      ctx.fillText('今日学习报告', 80, 140);
-      ctx.fillStyle = '#77777f';
-      ctx.font = font(28, 400);
-      ctx.fillText(data.date, 82, 190);
+      ctx.fillStyle = '#8a4b2f';
+      ctx.font = sans(20, 500);
+      ctx.fillText('DSH · 背单词', 80, 112);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#7c766a';
+      ctx.font = sans(20, 400);
+      ctx.fillText(data.date, 1000, 112);
+      ctx.textAlign = 'left';
 
-      ctx.fillStyle = '#ffffff';
-      roundRect(60, 240, 960, 350, 28);
-      ctx.fill();
-      ctx.fillStyle = '#77777f';
-      ctx.font = font(26, 400);
-      ctx.fillText('今天默写', 110, 310);
-      ctx.fillText('正确率', 650, 310);
+      ctx.fillStyle = '#2f2d27';
+      ctx.font = serif(54, 600);
+      ctx.fillText('今日学习报告', 80, 196);
+      line(80, 230, 1000, 230, '#d8cfbd');
 
-      ctx.fillStyle = '#17171a';
-      ctx.font = font(108, 700);
+      ctx.fillStyle = '#7c766a';
+      ctx.font = sans(20, 400);
+      ctx.fillText('今天默写', 80, 292);
+      ctx.fillStyle = '#2f2d27';
+      ctx.font = serif(116, 600);
       const countText = String(data.todayCount);
-      ctx.fillText(countText, 105, 450);
+      ctx.fillText(countText, 78, 420);
       const countWidth = ctx.measureText(countText).width;
-      ctx.font = font(28, 400);
-      ctx.fillStyle = '#77777f';
-      ctx.fillText('题', 105 + countWidth + 16, 450);
+      ctx.fillStyle = '#7c766a';
+      ctx.font = sans(24, 400);
+      ctx.fillText('题', 78 + countWidth + 16, 414);
 
-      ctx.fillStyle = '#16a34a';
-      ctx.font = font(88, 700);
-      ctx.fillText(data.accuracy + '%', 645, 440);
+      ctx.fillStyle = '#7c766a';
+      ctx.font = sans(20, 400);
+      ctx.fillText('正确率', 620, 292);
+      ctx.fillStyle = '#4f6b45';
+      ctx.font = serif(88, 600);
+      ctx.fillText(data.accuracy + '%', 618, 408);
 
+      line(80, 480, 1000, 480, '#d8cfbd');
       const stats = [
         ['连续学习', data.streak + ' 天'],
         ['今日目标', data.todayCount + ' / ' + data.goal],
@@ -381,54 +398,59 @@ window.__ModuleLoader__.load({
         ['墨墨今日', data.mmFinished + ' / ' + data.mmTotal],
       ];
       stats.forEach(([label, value], index) => {
-        const x = 80 + index * 235;
-        ctx.fillStyle = '#77777f';
-        ctx.font = font(22, 400);
-        ctx.fillText(label, x, 700);
-        ctx.fillStyle = '#17171a';
-        ctx.font = font(38, 700);
-        ctx.fillText(value, x, 750);
+        const x = 80 + index * 240;
+        if (index > 0) line(x - 30, 510, x - 30, 620, '#d8cfbd');
+        ctx.fillStyle = '#8a8274';
+        ctx.font = sans(18, 400);
+        ctx.fillText(label, x, 540);
+        ctx.fillStyle = '#2f2d27';
+        ctx.font = serif(34, 600);
+        ctx.fillText(value, x, 594);
       });
+      line(80, 660, 1000, 660, '#d8cfbd');
 
-      ctx.fillStyle = '#77777f';
-      ctx.font = font(26, 400);
-      ctx.fillText('最近 14 天', 80, 850);
+      ctx.fillStyle = '#7c766a';
+      ctx.font = sans(20, 400);
+      ctx.fillText('最近 14 天', 80, 710);
       const max = Math.max(1, ...data.bars.map((bar) => bar.count));
       data.bars.forEach((bar, index) => {
-        const x = 80 + index * 65;
-        const height = Math.max(6, Math.round((bar.count / max) * 150));
-        ctx.fillStyle = bar.count > 0 ? '#4338ca' : '#d3cfc4';
-        roundRect(x, 1030 - height, 42, height, 8);
+        const x = 80 + index * 64;
+        const alpha = bar.count === 0 ? 0 : 0.18 + 0.82 * (bar.count / max);
+        ctx.fillStyle = bar.count === 0 ? '#ded6c7' : 'rgba(138,75,47,' + alpha.toFixed(3) + ')';
+        roundRect(x, 742, 48, 48, 7);
         ctx.fill();
         if (index % 2 === 0) {
-          ctx.fillStyle = '#9a9aa1';
-          ctx.font = font(16, 400);
-          ctx.fillText(bar.label, x, 1062);
+          ctx.fillStyle = '#9a9284';
+          ctx.font = sans(14, 400);
+          ctx.fillText(bar.label, x, 818);
         }
       });
+      line(80, 850, 1000, 850, '#d8cfbd');
 
-      ctx.fillStyle = '#77777f';
-      ctx.font = font(26, 400);
-      ctx.fillText('最常错', 80, 1145);
+      ctx.fillStyle = '#7c766a';
+      ctx.font = sans(20, 400);
+      ctx.fillText('最常错', 80, 900);
       if (data.weak.length === 0) {
-        ctx.fillStyle = '#16a34a';
-        ctx.font = font(30, 500);
-        ctx.fillText('今天没有错词，漂亮。', 80, 1195);
+        ctx.fillStyle = '#4f6b45';
+        ctx.font = serif(30, 500);
+        ctx.fillText('今天没有错词，漂亮。', 80, 962);
       } else {
         data.weak.forEach((item, index) => {
-          const y = 1192 + index * 42;
-          ctx.fillStyle = '#17171a';
-          ctx.font = font(30, 600);
+          const y = 962 + index * 62;
+          ctx.fillStyle = '#2f2d27';
+          ctx.font = serif(32, 600);
           ctx.fillText(item.term, 80, y);
-          ctx.fillStyle = '#77777f';
-          ctx.font = font(24, 400);
-          ctx.fillText('错 ' + item.count + ' 次', 80 + ctx.measureText(item.term).width + 24, y);
+          const termWidth = ctx.measureText(item.term).width;
+          ctx.fillStyle = '#8a4b2f';
+          ctx.font = sans(18, 400);
+          ctx.fillText('× ' + item.count, 80 + termWidth + 18, y - 2);
         });
       }
 
-      ctx.fillStyle = '#9a9aa1';
-      ctx.font = font(20, 400);
-      ctx.fillText('DSH 背单词 · 数据只保存在本机', 80, 1290);
+      line(80, 1200, 1000, 1200, '#d8cfbd');
+      ctx.fillStyle = '#9a9284';
+      ctx.font = sans(17, 400);
+      ctx.fillText('由 DSH 背单词生成 · 数据只保存在本机', 80, 1250);
       return canvas.toDataURL('image/png');
     }
 
@@ -2299,7 +2321,7 @@ window.__ModuleLoader__.load({
           { className: 'wb-modal-mask', onClick: () => setSettingsOpen(false) },
           h(
             'div',
-            { className: 'wb-modal', onClick: (event) => event.stopPropagation() },
+            { className: 'wb-modal wb-settings-modal', onClick: (event) => event.stopPropagation() },
             h(
               'div',
               { className: 'wb-modal-head' },
@@ -2701,16 +2723,15 @@ window.__ModuleLoader__.load({
       .wb-practice-actions { display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; margin-top:18px; }
       .wb-icon-btn { width:32px; height:32px; padding:0; display:inline-flex; align-items:center; justify-content:center; border:.5px solid var(--dsw-alias-border-l3); background:var(--dsw-alias-bg-layer-1); color:var(--dsw-alias-label-secondary); border-radius:999px; cursor:pointer; flex:none; }
       .wb-icon-btn:hover { color:var(--dsw-alias-label-primary); background:var(--dsw-alias-bg-layer-2); }
-      .wb-modal-mask { position:fixed; inset:0; z-index:80; display:flex; align-items:center; justify-content:center; padding:16px; box-sizing:border-box; background:rgba(12,16,24,.56); backdrop-filter:blur(1.5px); }
-      .wb-modal { width:min(560px,100%); max-height:88vh; overflow:auto; box-sizing:border-box; background:color-mix(in srgb, var(--dsw-alias-bg-base) 82%, #7c8494 18%); border:.5px solid var(--dsw-alias-border-l4); border-radius:18px; padding:16px clamp(14px,3vw,22px) 18px; box-shadow:0 24px 80px rgba(0,0,0,.28); }
-      body[data-ds-dark-theme] .wb-modal { background:color-mix(in srgb, var(--dsw-alias-bg-base) 88%, #ffffff 12%); }
+      .wb-modal-mask { position:fixed; inset:0; z-index:80; display:flex; align-items:center; justify-content:center; padding:16px; box-sizing:border-box; background:rgba(10,10,12,.62); backdrop-filter:blur(2px); }
+      .wb-modal { width:min(560px,100%); max-height:88vh; overflow:auto; box-sizing:border-box; background:var(--dsw-alias-bg-base); border:.5px solid var(--dsw-alias-border-l4); border-radius:18px; padding:16px clamp(14px,3vw,22px) 18px; box-shadow:0 24px 80px rgba(0,0,0,.28); }
       .wb-modal-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:6px; }
       .wb-modal-head h2 { margin:0; font-size:18px; font-weight:600; }
       .wb-modal-close { border:0; background:0 0; color:var(--dsw-alias-label-tertiary); font-size:22px; line-height:1; padding:2px 6px; cursor:pointer; border-radius:6px; }
       .wb-modal-close:hover { color:var(--dsw-alias-label-primary); background:var(--dsw-alias-bg-layer-2); }
-      .wb-set-group { background:color-mix(in srgb, var(--dsw-alias-bg-base) 92%, transparent); border:.5px solid var(--dsw-alias-border-l4); border-radius:12px; padding:12px; margin-top:10px; }
-      .wb-set-group:first-of-type { margin-top:8px; }
-      .wb-set-group h3 { margin:0 0 4px; font-size:13px; font-weight:600; color:var(--dsw-alias-label-secondary); }
+      .wb-set-group { background:transparent; border:0; border-top:1px solid rgba(17,17,17,.12); border-radius:0; padding:14px 0 4px; margin:0; }
+      .wb-set-group:first-of-type { margin-top:0; }
+      .wb-set-group h3 { margin:0 0 4px; font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--dsw-alias-label-secondary); }
       .wb-set-row { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-top:8px; }
       .wb-set-label { font-size:12px; color:var(--dsw-alias-label-tertiary); }
       .wb-set-value { font-size:12px; color:var(--dsw-alias-label-primary); }
@@ -2719,10 +2740,61 @@ window.__ModuleLoader__.load({
       .wb-select { border:.5px solid var(--dsw-alias-border-l3); background:var(--dsw-alias-bg-layer-1); color:var(--dsw-alias-label-primary); border-radius:8px; padding:5px 10px; font:inherit; font-size:12px; }
       .wb-modal-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; margin-top:12px; }
       .wb-modal a.wb-btn { text-decoration:none; }
-      .wb-report-img { width:100%; display:block; border-radius:12px; border:.5px solid var(--dsw-alias-border-l3); }
-      .wb-report-loading { padding:60px 10px; text-align:center; color:var(--dsw-alias-label-tertiary); font-size:13px; }
+      .wb-report-img { width:100%; display:block; border-radius:6px; border:1px solid #d8cfbd; }
+      .wb-report-loading { padding:60px 10px; text-align:center; color:#8a8274; font-size:13px; }
       .wb-modal .wb-hint { line-height:1.6; }
       .wb-modal .wb-hint a { color:var(--dsw-alias-brand-primary); }
+
+      /* 设置：黑白极简 */
+      .wb-settings-modal { background:#fff; border:1px solid rgba(17,17,17,.14); border-top:4px solid #111; box-shadow:0 24px 80px rgba(0,0,0,.34); }
+      .wb-settings-modal .wb-modal-head { padding-bottom:10px; border-bottom:1px solid rgba(17,17,17,.12); }
+      .wb-settings-modal .wb-modal-head h2 { font-weight:700; letter-spacing:.04em; }
+      .wb-settings-modal .wb-modal-close { color:#111; }
+      .wb-settings-modal .wb-modal-close:hover { background:#f1f1f1; color:#111; }
+      .wb-settings-modal .wb-set-group { border-top:1px solid rgba(17,17,17,.1); }
+      .wb-settings-modal .wb-set-group:first-of-type { border-top:0; padding-top:6px; }
+      .wb-settings-modal .wb-set-group h3 { color:#111; }
+      .wb-settings-modal .wb-set-label { color:#6b6b6b; }
+      .wb-settings-modal .wb-set-value { color:#111; }
+      .wb-settings-modal .wb-seg { background:#f1f1f1; border-radius:7px; padding:2px; }
+      .wb-settings-modal .wb-seg-btn { color:#5c5c5c; border-radius:5px; }
+      .wb-settings-modal .wb-seg-on { background:#111; color:#fff; box-shadow:none; }
+      .wb-settings-modal .wb-practice-input { border:1px solid rgba(17,17,17,.22); background:#fff; border-radius:8px; }
+      .wb-settings-modal .wb-practice-input:focus { border-color:#111; }
+      .wb-settings-modal .wb-select { border:1px solid rgba(17,17,17,.22); background:#fff; border-radius:6px; }
+      .wb-settings-modal .wb-btn { border:1px solid #111; background:#fff; color:#111; border-radius:7px; padding:5px 12px; }
+      .wb-settings-modal .wb-btn-primary { background:#111; color:#fff; }
+      .wb-settings-modal .wb-btn:disabled { opacity:.35; }
+      .wb-settings-modal .wb-hint { color:#6b6b6b; }
+      .wb-settings-modal .wb-hint a { color:#111; text-decoration:underline; }
+      .wb-settings-modal .wb-footnote { color:#8a8a8a; }
+      body[data-ds-dark-theme] .wb-settings-modal { background:#161618; border-color:rgba(255,255,255,.14); border-top-color:#f5f5f5; }
+      body[data-ds-dark-theme] .wb-settings-modal .wb-modal-head { border-bottom-color:rgba(255,255,255,.14); }
+      body[data-ds-dark-theme] .wb-settings-modal .wb-modal-close { color:#f5f5f5; }
+      body[data-ds-dark-theme] .wb-settings-modal .wb-modal-close:hover { background:#2a2a2c; }
+      body[data-ds-dark-theme] .wb-settings-modal .wb-set-group { border-top-color:rgba(255,255,255,.12); }
+      body[data-ds-dark-theme] .wb-settings-modal .wb-set-group h3,
+      body[data-ds-dark-theme] .wb-settings-modal .wb-set-value { color:#f5f5f5; }
+      body[data-ds-dark-theme] .wb-settings-modal .wb-set-label,
+      body[data-ds-dark-theme] .wb-settings-modal .wb-hint { color:#b8b8b8; }
+      body[data-ds-dark-theme] .wb-settings-modal .wb-seg { background:#262628; }
+      body[data-ds-dark-theme] .wb-settings-modal .wb-seg-btn { color:#b8b8b8; }
+      body[data-ds-dark-theme] .wb-settings-modal .wb-seg-on { background:#f5f5f5; color:#111; }
+      body[data-ds-dark-theme] .wb-settings-modal .wb-practice-input,
+      body[data-ds-dark-theme] .wb-settings-modal .wb-select { background:#1e1e20; border-color:rgba(255,255,255,.22); color:#f5f5f5; }
+      body[data-ds-dark-theme] .wb-settings-modal .wb-btn { border-color:#f5f5f5; background:transparent; color:#f5f5f5; }
+      body[data-ds-dark-theme] .wb-settings-modal .wb-btn-primary { background:#f5f5f5; color:#111; }
+      body[data-ds-dark-theme] .wb-settings-modal .wb-hint a { color:#f5f5f5; }
+
+      /* 报告：纸张笔记 */
+      .wb-report-modal { background:#f3eee2; border:1px solid #d8cfbd; box-shadow:0 30px 80px rgba(60,45,25,.3); }
+      .wb-report-modal .wb-modal-head { padding-bottom:10px; border-bottom:1px solid #d8cfbd; }
+      .wb-report-modal .wb-modal-head h2 { font-family:Georgia,"Songti SC","Noto Serif CJK SC",serif; color:#2f2d27; font-weight:600; letter-spacing:.02em; }
+      .wb-report-modal .wb-modal-close { color:#7c766a; }
+      .wb-report-modal .wb-modal-close:hover { background:rgba(120,105,80,.1); color:#2f2d27; }
+      .wb-report-modal .wb-hint { color:#7c766a; }
+      .wb-report-modal .wb-btn { border:1px solid #c9c0ae; background:#faf7ef; color:#2f2d27; border-radius:7px; padding:5px 12px; }
+      .wb-report-modal .wb-btn-primary { background:#2f2d27; color:#f7f2e7; border-color:#2f2d27; }
       @media (max-width:700px) {
         .wb-side { width:clamp(132px,32%,186px); }
         .wb-wmean { font-size:11px; }
